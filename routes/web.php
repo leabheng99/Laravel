@@ -1,7 +1,7 @@
 <?php
-
+use App\Http\Controllers\CategoryController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\UserController;
 Route::get('/', function () {
     return view('welcome');
 });
@@ -52,3 +52,24 @@ Route::get('/dashboard', function () {
 return view('dashboard');
 })->middleware('auth');
 
+
+
+Route::get('/user/{id}', [UserController::class, 'show']);
+
+Route::fallback(function(){
+    return response()->view('errors.404', [], 404);
+});
+
+Route::get('/category', [CategoryController::class, 'index'])->name("category.list");
+
+    Route::get('/category/create', [CategoryController::class, 'create'])->name("category.create");
+
+    Route::post('/category', [CategoryController::class, 'store'])->name("category.store");
+
+    Route::get("/category/{categoryId}/edit", [CategoryController::class, 'edit'])->name('category.edit');
+
+    Route::put("/category/{categoryId}", [CategoryController::class, 'update'])->name('category.update');
+
+    Route::delete("/category/{categoryId}", [CategoryController::class, 'destroy'])->name('category.delete');
+
+    Route::get('/category/{cateId}', [CategoryController::class, 'show'])->name("category.show");
