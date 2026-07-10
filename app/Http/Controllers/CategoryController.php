@@ -14,7 +14,7 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = Category::all();
+        $categories = Category::withCount('products')->get();
         return view('category.index')->with('categories', $categories);
     }
 
@@ -49,7 +49,7 @@ class CategoryController extends Controller
      */
     public function show($id)
     {
-        $category = Category::find($id);
+        $category = Category::with('products')->findOrFail($id);
         return view('category.show')->with('category', $category);
     }
 

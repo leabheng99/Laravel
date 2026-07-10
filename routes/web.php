@@ -1,11 +1,18 @@
 <?php
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FrontendController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
-Route::get('/', function () {
-    return view('welcome');
-});
+use App\Http\Controllers\AuthController;
+
+Route::redirect('/', '/login');
+Route::get('/home', [FrontendController::class, 'index'])->name('frontend.index');
+Route::get('/frontend/{category?}', [FrontendController::class, 'getByCategory'])->name('frontend.category');
+Route::get('/list', [FrontendController::class, 'list'])->name('frontend.list');
+Route::get('/show/{id}', [FrontendController::class, 'show'])->name('frontend.show');
+Route::get('/search', [FrontendController::class, 'getBySearch'])->name('frontend.search');
 
 Route::get('/about', function () {
     return view('about');
@@ -19,16 +26,13 @@ Route::get('/post/{slug?}', function ($slug = 'default-post') {
     return "Post slug: $slug";
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 Route::get('/test', function () {
     $url = route('dashboard');
 
     return "The URL for the dashboard route is: $url";
 });
-
 Route::prefix('admin')->group(function () {
     Route::get('/users', function () {
         return 'Admin Users';
@@ -41,17 +45,23 @@ Route::prefix('admin')->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/profile', function () {
-        return 'User Profile';
-    });
+        return view('auth.profile');
+    })->name('profile.view');
+    
+    Route::get('/profile/{user}/edit', [\App\Http\Controllers\UpdateProfileController::class, 'editProfile'])->name('profile.edit');
+    Route::patch('/profile/{user}', [\App\Http\Controllers\UpdateProfileController::class, 'updateProfile'])->name('profile.update');
+    
+    Route::get('/change-password', [\App\Http\Controllers\ChangePasswordController::class, 'index'])->name('form.password');
+    Route::post('/change-password', [\App\Http\Controllers\ChangePasswordController::class, 'store'])->name('change.password');
 });
 
-Route::get('/login', function () {
-    return 'login page';
-})->name('login');
+Route::get('/login', [AuthController::class, 'index'])->name('login');
+Route::post('/login', [AuthController::class, 'postLogin'])->name('login.post');
+Route::get('/registration', [AuthController::class, 'registration'])->name('register');
+Route::post('/registration', [AuthController::class, 'postRegistration'])->name('register.post');
+Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::get('/dashboard', function () {
-return view('dashboard');
-})->middleware('auth');
+// Dashboard route is defined above with DashboardController
 
 
 
